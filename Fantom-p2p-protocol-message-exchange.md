@@ -54,7 +54,7 @@ This message is immediately followed by a `PeerProgress` message. The `PeerProgr
 
 At this point the peer **expects** the counterpart to answer with a handshake message. If not, it will abort the handshake.
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 | Message       | Handshake         |           |
 | ------------- | ------------------|-----------|
 | Parameters    | Protocol version  | uint32    |
@@ -90,6 +90,8 @@ Note: Handshake messages after this stage will not be handled.
 
 ## PeerProgress
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
 | Message       | PeerProgress                     |           |
 | ------------- | ---------------------------------|-----------|
 | Parameters    | Epoch                            | uint32    |
@@ -104,6 +106,8 @@ This state is later evaluated when an Event occurs to decide if that peer may be
 
 ## EvmTxsMsg
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
 | Message       | EvmTxsMsg              |  
 | ------------- | -----------------------|
 | Parameters    | List of transactions   | 
@@ -114,6 +118,8 @@ Upon receipt of this message, the node marks the sender peer as having the same 
 
 ## NewEvmTxHashesMsg
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
 | Message       | NewEvmTxHashesMsg            |  
 | ------------- | -----------------------------|
 | Parameters    | List of transactions hashes  | 
@@ -122,6 +128,8 @@ With this message, the peer advertizes to this node that it has new transaction 
 
 After this it will request to download the transactions identified by those hashes from the peer with a `GetEvmTxsMsg`. If the list size exceeds a defined threshold, the node will send multiple such messages, and thus retrieve the transactions in batches.
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
 | Message       | GetEvmTxsMsg                 |  
 | ------------- | -----------------------------|
 | Parameters    | List of transactions hashes  | 
@@ -129,6 +137,7 @@ After this it will request to download the transactions identified by those hash
 
 ## GetEvmTxsMsg
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
 | Message       | GetEvmTxsMsg                          |  
 | ------------- | --------------------------------------|
@@ -136,6 +145,7 @@ After this it will request to download the transactions identified by those hash
 
 This is a request from the peer to have it sent the actual transactions represented by the hashes in the message. Upon which the node queues the requested transactions for sending in batches through `EvmTxsMsg` instances.
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
 | Message       | EvmTxsMsg              |  
 | ------------- | -----------------------|
@@ -143,6 +153,8 @@ This is a request from the peer to have it sent the actual transactions represen
 
 
 ## EventsMsg
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
 | Message       | EventsMsg              |  
 | ------------- | -----------------------|
@@ -155,6 +167,7 @@ The peer notifies with this message that it has new events for this node. The no
 
 TODO: If the node is requesting the Events via the message now, why does it possibly has to forceSyncing, i.e. what’s the difference between syncing the DAG and getting events?
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
 | Message       | GetEventMsg           |  
 | ------------- | -----------------------|
@@ -163,11 +176,16 @@ TODO: If the node is requesting the Events via the message now, why does it poss
 
 ## GetEventMsg
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
 | Message       | GetEventMsg              |  
 | ------------- | -------------------------|
 | Parameters    | List of events requested | 
 
+
 The peer is requesting events as listed inside the message. This node will gather all events it has from this list and enqueue them for sending via `EventsMsg` instances (in batches if required).
+
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
 | Message       | EventsMsg              |  
 | ------------- | -----------------------|
@@ -175,6 +193,7 @@ The peer is requesting events as listed inside the message. This node will gathe
 
 ## NewEventIDsMsg
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
 | Message       | NewEventIDsMsg         |  
 | ------------- | -----------------------|
@@ -182,10 +201,11 @@ The peer is requesting events as listed inside the message. This node will gathe
 
 A peer notifies with this message that it has new Event hashes. This node scans the list and identifies if it contains any unknown hashes. If so, it will then request the Events represented by these hashes via `GetEventsMsg` messages.
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
 | Message       | GetEventMsg              |  
 | ------------- | -------------------------|
-| Parameters    | List of events requested | 
+| Parameters    | List of events to get    | 
 
 
 # FTM63 Messages
@@ -227,9 +247,29 @@ The node maintains a list of sessions per peer (with the peer’s ID as key). Th
 If session information matches, the node evaluates if IDs are being requested or actual items, and packs the appropriate data into the corresponding fields. After which the message is complete and is sent to the peer.
 
 ## RequestEventStream
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+| Message       | RequestEventStream       |  
+| ------------- | -------------------------|
+| Parameters    | List of events to get    | 
+
 The peer is requesting a specific part of the DAG (TODO is this correct? Can this be described better/differently?). This node notifies internally that this request has been received. It parses the message and evaluates session data. It then gathers the required information and sends it to peer via `EventsStreamResponse` messages (in batches if required).
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
+| Message       | EventsStreamResponse     |  
+| ------------- | -------------------------|
+| Parameters    | Encoded list of events   | 
+
 ## EventsStreamResponse
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+| Message       | EventsStreamResponse     |  
+| ------------- | -------------------------|
+| Parameters    | Encoded list of events   | 
+
 If this node receives an `EventsStreamResponse` message, it will:
 
 * Handle the contained event hashes in the message just as in a `NewEventIDsMsg`, and request their corresponding events if it doesn’t locally have those event hashes.
@@ -237,20 +277,87 @@ If this node receives an `EventsStreamResponse` message, it will:
 
 ## RequestBVsStream
 
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+| Message       | RequestBVsStream       |  
+| ------------- | -----------------------|
+| Parameters    | Request Block Votes    | 
+
+
 The peer is requesting blockvotes information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `BVsStreamResponse` messages:
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
+| Message       | BVsStreamResponse     |  
+| ------------- | ----------------------|
+| Parameters    | Encoded Block Votes   | 
+
 ## BVsSreamResponse
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+
+| Message       | BVsStreamResponse     |  
+| ------------- | ----------------------|
+| Parameters    | Encoded Block Votes   | 
+
+
 The peer sent Block Votes information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
 
 ## RequestBRsStream
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+
+| Message       | RequestBRsStream       |  
+| ------------- | -----------------------|
+| Parameters    | Request Block Records    | 
+
+
 The peer requested Block Records information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `BVsStreamResponse` messages:
+
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
+
+| Message       | BRsStreamResponse        |  
+| ------------- | -------------------------|
+| Parameters    | Encoded Block Records    | 
 
 
 ## BRsStreamResponse
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+
+| Message       | BRsStreamResponse        |  
+| ------------- | -------------------------|
+| Parameters    | Encoded Block Records    | 
+
 The peer sent Block Record information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
 
 ## RequestEPsStream
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+| Message       | RequestEPsStream       |  
+| ------------- | -----------------------|
+| Parameters    | Request Epoch Packs    | 
+
+
 The peer requested Epoch Pack Records information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `EPsStreamResponse` messages:
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
+| Message       | EPsStreamResponse        |  
+| ------------- | -------------------------|
+| Parameters    | Encoded Epoch Packs      | 
+
 ## EPsStreamResponse
+
+[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
+| Message       | EPsStreamResponse        |  
+| ------------- | -------------------------|
+| Parameters    | Encoded Epoch Packs      | 
+
 The peer sent Epoch Pack information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
