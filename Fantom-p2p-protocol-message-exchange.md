@@ -108,15 +108,41 @@ This message signals the incoming of new transactions. This message content is e
 Upon receipt of this message, the node marks the sender peer as having the same transactions (in order not to send it to it again in syncing) and adds the contained transactions into the internal transaction pool.
 
 ## NewEvmTxHashesMsg
+
+| Message       | NewEvmTxHashesMsg            |  
+| ------------- | -----------------------------|
+| Parameters    | List of transactions hashes  | 
+
 With this message, the peer advertizes to this node that it has new transaction hashes. The node marks the sender peer as having those same transactions (in order not to send it to it again in syncing).
 
 After this it will request to download the transactions identified by those hashes from the peer with a `GetEvmTxsMsg`. If the list size exceeds a defined threshold, the node will send multiple such messages, and thus retrieve the transactions in batches.
 
+| Message       | GetEvmTxsMsg                 |  
+| ------------- | -----------------------------|
+| Parameters    | List of transactions hashes  | 
+
 
 ## GetEvmTxsMsg
+
+
+| Message       | GetEvmTxsMsg                          |  
+| ------------- | --------------------------------------|
+| Parameters    | List of transactions hashes requested | 
+
 This is a request from the peer to have it sent the actual transactions represented by the hashes in the message. Upon which the node queues the requested transactions for sending in batches through `EvmTxsMsg` instances.
 
+
+| Message       | EvmTxsMsg              |  
+| ------------- | -----------------------|
+| Parameters    | List of transactions   | 
+
+
 ## EventsMsg
+
+| Message       | EventsMsg              |  
+| ------------- | -----------------------|
+| Parameters    | List of event payloads | 
+
 TODO How to specify the events?
 
 The peer notifies with this message that it has new events for this node. The node now filters the events for ones whose lamport is not too high (TODO: What does this exactly mean?). Subsequently it evaluates internally which events it wants to request (TODO: what events, i.e. what contents  does it actually request here, if it just got a list of them?), and issues `GetEventMsg` to the peer (in batches if required).
@@ -124,12 +150,38 @@ The peer notifies with this message that it has new events for this node. The no
 
 TODO: If the node is requesting the Events via the message now, why does it possibly has to forceSyncing, i.e. what’s the difference between syncing the DAG and getting events?
 
+
+| Message       | GetEventMsg           |  
+| ------------- | -----------------------|
+| Parameters    | List of events to get  | 
+
+
 ## GetEventMsg
+
+| Message       | GetEventMsg              |  
+| ------------- | -------------------------|
+| Parameters    | List of events requested | 
 
 The peer is requesting events as listed inside the message. This node will gather all events it has from this list and enqueue them for sending via `EventsMsg` instances (in batches if required).
 
+| Message       | EventsMsg              |  
+| ------------- | -----------------------|
+| Parameters    | List of event payloads | 
+
 ## NewEventIDsMsg
+
+
+| Message       | NewEventIDsMsg         |  
+| ------------- | -----------------------|
+| Parameters    | List of event hashes   | 
+
 A peer notifies with this message that it has new Event hashes. This node scans the list and identifies if it contains any unknown hashes. If so, it will then request the Events represented by these hashes via `GetEventsMsg` messages.
+
+
+| Message       | GetEventMsg              |  
+| ------------- | -------------------------|
+| Parameters    | List of events requested | 
+
 
 # FTM63 Messages
 FTM63 is an upgrade on top of FTM62. It brings an improvement to FTM62 by allowing the DAG to be synced more efficiently. This logic is actually implemented as part of the lachesis code base.
