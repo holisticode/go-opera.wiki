@@ -194,7 +194,27 @@ The FTM63 messages follow a common pattern for syncing the internal state. For e
 * Block Records
 * Epoch Packs
 
-there is a corresponding request message and a response message. Each of these follow the same basic structure (all fields are RLP encoded).
+there is a corresponding request message and a response message. Each of these follow the same basic structure **(all fields are RLP encoded)**.
+
+
+| Message       | Request                           |           |        |
+| ------------- | ----------------------------------|-----------|        |
+| Parameters    | Session                           | ID        | uint32 |
+|               |                                   | Start     | []byte |
+|               |                                   | End       | []byte |
+|               | Limit                             | Num       | uint32 |
+|               |                                   | Size      | uint64 |
+|               | Type (IDs or Items)               |           | uint8  |
+|               | MaxChunks (max number requested)  |           | uint32 |
+
+
+| Message       | Response                          |            |
+| ------------- | ----------------------------------|------------|
+| Parameters    | SessionID                         | uint32     | 
+|               | Done                              | bool       | 
+|               | IDs                               | [][32]byte | 
+|               | Items                             | Num        | 
+
 
 The node maintains a list of sessions per peer (with the peer’s ID as key). These sessions are pruned of its oldest session at each new request notification, and the newest one is added to the list. The remote peer is supposed to maintain the state of these sessions too. Therefore, at each new request, the Session.Start provided in the request is compared with the locally maintained for the peer. If it doesn’t match, the peer is actually marked as misbehaving and the current request is aborted.
 
