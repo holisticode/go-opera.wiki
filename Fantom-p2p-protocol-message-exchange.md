@@ -34,15 +34,28 @@ Upon successful handshake, the p2p layer hands over the peer to the fantom proto
 
 At this point, fantom performs its own handshake on top. It sends a `Handshake` message to the peer:
 
-This message is immediately followed by a `PeerProgress` message. The `PeerProgress` message contains information about this peer’s (sender) state:
-
-At this point the peer expects the counterpart to answer with a handshake message. If not, it will abort the handshake.
 
 | Message       | Handshake         |           |
 | ------------- | ------------------|-----------|
 | Parameters    | Protocol version  | uint32    |
 |               | Network ID        | uint64    |
 |               | Genesis Hash      | [32]byte  |
+
+This message is immediately followed by a `PeerProgress` message. The `PeerProgress` message contains information about this peer’s (sender) state:
+
+| Message       | PeerProgress         |           |
+| ------------- | ---------------------|-----------|
+| Parameters    | Epoch                | uint32
+|               | LastBlockIndex       | uint64    |
+|               | LasBlockAtropos Hash | [32]byte  |
+
+At this point the peer **expects** the counterpart to answer with a handshake message. If not, it will abort the handshake.
+| Message       | Handshake         |           |
+| ------------- | ------------------|-----------|
+| Parameters    | Protocol version  | uint32    |
+|               | Network ID        | uint64    |
+|               | Genesis Hash      | [32]byte  |
+
 
 ## Peer registration
 If the handshake was successful, the next stage is to register the peer into its internal list of peers.
@@ -71,12 +84,25 @@ After the peer has been registered to the protocols and all subprotocols, the no
 Note: Handshake messages after this stage will not be handled.
 
 ## PeerProgress
+
+| Message       | PeerProgress                     |           |
+| ------------- | ---------------------------------|-----------|
+| Parameters    | Epoch                            | uint32    |
+|               | LastBlockIndex                   | uint64    |
+|               | LasBlockAtropos Hash             | [32]byte  |
+|               | HighestLamport (currently unused | uint32    |
+
 If a `PeerProgress` message is received, the node stores the progress as advertised in this message in its internal state for that peer.
 No further action is immediately taken.
 
 This state is later evaluated when an Event occurs to decide if that peer may be interested in that Event (based on the Epoch it is on).
 
 ## EvmTxsMsg
+
+| Message       | EvmTxsMsg              |  
+| ------------- | -----------------------|
+| Parameters    | List of transactions   | 
+
 This message signals the incoming of new transactions. This message content is equivalent to go-ethereums `types.Transactions`. 
 
 Upon receipt of this message, the node marks the sender peer as having the same transactions (in order not to send it to it again in syncing) and adds the contained transactions into the internal transaction pool.
