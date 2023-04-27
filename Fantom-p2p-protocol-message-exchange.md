@@ -38,6 +38,11 @@ This message is immediately followed by a `PeerProgress` message. The `PeerProgr
 
 At this point the peer expects the counterpart to answer with a handshake message. If not, it will abort the handshake.
 
+| Message       | Handshake         |           |
+| ------------- | ------------------|-----------|
+| Parameters    | Protocol version  | uint32    |
+|               | Network ID        | uint64    |
+|               | Genesis Hash      | [32]byte  |
 
 ## Peer registration
 If the handshake was successful, the next stage is to register the peer into its internal list of peers.
