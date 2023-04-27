@@ -34,6 +34,7 @@ Upon successful handshake, the p2p layer hands over the peer to the fantom proto
 
 At this point, fantom performs its own handshake on top. It sends a `Handshake` message to the peer:
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
 | Message       | Handshake         |           |
 | ------------- | ------------------|-----------|
@@ -43,6 +44,8 @@ At this point, fantom performs its own handshake on top. It sends a `Handshake` 
 
 This message is immediately followed by a `PeerProgress` message. The `PeerProgress` message contains information about this peer’s (sender) state:
 
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
+
 | Message       | PeerProgress         |           |
 | ------------- | ---------------------|-----------|
 | Parameters    | Epoch                | uint32
@@ -50,6 +53,8 @@ This message is immediately followed by a `PeerProgress` message. The `PeerProgr
 |               | LasBlockAtropos Hash | [32]byte  |
 
 At this point the peer **expects** the counterpart to answer with a handshake message. If not, it will abort the handshake.
+
+[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 | Message       | Handshake         |           |
 | ------------- | ------------------|-----------|
 | Parameters    | Protocol version  | uint32    |
