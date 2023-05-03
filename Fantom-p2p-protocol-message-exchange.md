@@ -55,6 +55,7 @@ This message is immediately followed by a `PeerProgress` message. The `PeerProgr
 At this point the peer **expects** the counterpart to answer with a handshake message. If not, it will abort the handshake.
 
 [[https://github.com/holisticode/resources/blob/main/img/receive.png]]
+
 | Message       | Handshake         |           |
 | ------------- | ------------------|-----------|
 | Parameters    | Protocol version  | uint32    |
@@ -223,7 +224,7 @@ there is a corresponding request message and a response message. Each of these f
 
 
 | Message       | Request                           |           |        |
-| ------------- | ----------------------------------|-----------|        |
+| ------------- | ----------------------------------|-----------|--------|
 | Parameters    | Session                           | ID        | uint32 |
 |               |                                   | Start     | []byte |
 |               |                                   | End       | []byte |
@@ -231,6 +232,7 @@ there is a corresponding request message and a response message. Each of these f
 |               |                                   | Size      | uint64 |
 |               | Type (IDs or Items)               |           | uint8  |
 |               | MaxChunks (max number requested)  |           | uint32 |
+
 
 
 | Message       | Response                          |            |
