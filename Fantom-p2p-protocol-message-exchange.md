@@ -161,12 +161,8 @@ This is a request from the peer to have it sent the actual transactions represen
 | ------------- | -----------------------|
 | Parameters    | List of event payloads | 
 
-TODO How to specify the events?
+The peer notifies with this message that it has new events for this node. The list is an RLP encoded `EventPayloads` list. The node now filters the events for ones whose lamport is not too high. As the order of the DAG needs to be maintained, the node will filter out events which are too far in the future (based on lamport time), and prioritises like this earlier events. Subsequently it evaluates internally which events it wants to request (for example, missing parent events of the ones it got, or others which it got advertised via `NewEventIDsMsg`), and issues `GetEventMsg` to the peer (in batches if required).
 
-The peer notifies with this message that it has new events for this node. The node now filters the events for ones whose lamport is not too high (TODO: What does this exactly mean?). Subsequently it evaluates internally which events it wants to request (TODO: what events, i.e. what contents  does it actually request here, if it just got a list of them?), and issues `GetEventMsg` to the peer (in batches if required).
-
-
-TODO: If the node is requesting the Events via the message now, why does it possibly has to forceSyncing, i.e. what’s the difference between syncing the DAG and getting events?
 
 [[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
@@ -256,7 +252,9 @@ If session information matches, the node evaluates if IDs are being requested or
 | ------------- | -------------------------|
 | Parameters    | List of events to get    | 
 
-The peer is requesting a specific part of the DAG (TODO is this correct? Can this be described better/differently?). This node notifies internally that this request has been received. It parses the message and evaluates session data. It then gathers the required information and sends it to peer via `EventsStreamResponse` messages (in batches if required).
+There are two modes for syncing: "broadcasting" and via "streams". Streams are keeping track with the remote peer of what has been synced so far. It is a kind of pagination for retrieving events. 
+
+With this message, the peer is requesting a specific part of the DAG. This node notifies internally that this request has been received. It parses the message and evaluates session data. It then gathers the required information and sends it to peer via `EventsStreamResponse` messages (in batches if required).
 
 [[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
