@@ -34,33 +34,30 @@ Upon successful handshake, the p2p layer hands over the peer to the fantom proto
 
 At this point, fantom performs its own handshake on top. It sends a `Handshake` message to the peer:
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | Handshake         |           |
-| ------------- | ------------------|-----------|
-| Parameters    | Protocol version  | uint32    |
-|               | Network ID        | uint64    |
-|               | Genesis Hash      | [32]byte  |
+| Send | Message       | Handshake         |           |
+|------| ------------- | ------------------|-----------|
+|      | Parameters    | Protocol version  | uint32    |
+|      |               | Network ID        | uint64    |
+|      |               | Genesis Hash      | [32]byte  |
 
 This message is immediately followed by a `PeerProgress` message. The `PeerProgress` message contains information about this peer’s (sender) state:
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | PeerProgress         |           |
-| ------------- | ---------------------|-----------|
-| Parameters    | Epoch                | uint32
-|               | LastBlockIndex       | uint64    |
-|               | LasBlockAtropos Hash | [32]byte  |
+| Send | Message       | PeerProgress         |           |
+|------| ------------- | ---------------------|-----------|
+|      | Parameters    | Epoch                | uint32
+|      |               | LastBlockIndex       | uint64    |
+|      |               | LasBlockAtropos Hash | [32]byte  |
 
 At this point the peer **expects** the counterpart to answer with a handshake message. If not, it will abort the handshake.
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | Handshake         |           |
-| ------------- | ------------------|-----------|
-| Parameters    | Protocol version  | uint32    |
-|               | Network ID        | uint64    |
-|               | Genesis Hash      | [32]byte  |
+| Receive | Message       | Handshake         |           |
+|---------| ------------- | ------------------|-----------|
+|         | Parameters    | Protocol version  | uint32    |
+|         |               | Network ID        | uint64    |
+|         |               | Genesis Hash      | [32]byte  |
 
 
 ## Peer registration
@@ -91,14 +88,13 @@ Note: Handshake messages after this stage will not be handled.
 
 ## PeerProgress
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | PeerProgress                     |           |
-| ------------- | ---------------------------------|-----------|
-| Parameters    | Epoch                            | uint32    |
-|               | LastBlockIndex                   | uint64    |
-|               | LasBlockAtropos Hash             | [32]byte  |
-|               | HighestLamport (currently unused | uint32    |
+| Receive | Message       | PeerProgress                     |           |
+|---------| ------------- | ---------------------------------|-----------|
+|         | Parameters    | Epoch                            | uint32    |
+|         |               | LastBlockIndex                   | uint64    |
+|         |               | LasBlockAtropos Hash             | [32]byte  |
+|         |               | HighestLamport (currently unused | uint32    |
 
 If a `PeerProgress` message is received, the node stores the progress as advertised in this message in its internal state for that peer.
 No further action is immediately taken.
@@ -107,11 +103,9 @@ This state is later evaluated when an Event occurs to decide if that peer may be
 
 ## EvmTxsMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | EvmTxsMsg              |  
-| ------------- | -----------------------|
-| Parameters    | List of transactions   | 
+| Receive | Message       | EvmTxsMsg              |  
+|---------| ------------- | -----------------------|
+|         | Parameters    | List of transactions   | 
 
 This message signals the incoming of new transactions. This message content is equivalent to go-ethereums `types.Transactions`. 
 
@@ -119,90 +113,76 @@ Upon receipt of this message, the node marks the sender peer as having the same 
 
 ## NewEvmTxHashesMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | NewEvmTxHashesMsg            |  
-| ------------- | -----------------------------|
-| Parameters    | List of transactions hashes  | 
+| Receive | Message       | NewEvmTxHashesMsg            |  
+|---------| ------------- | -----------------------------|
+|         | Parameters    | List of transactions hashes  | 
 
 With this message, the peer advertizes to this node that it has new transaction hashes. The node marks the sender peer as having those same transactions (in order not to send it to it again in syncing).
 
 After this it will request to download the transactions identified by those hashes from the peer with a `GetEvmTxsMsg`. If the list size exceeds a defined threshold, the node will send multiple such messages, and thus retrieve the transactions in batches.
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | GetEvmTxsMsg                 |  
-| ------------- | -----------------------------|
-| Parameters    | List of transactions hashes  | 
+| Send | Message       | GetEvmTxsMsg                 |  
+|------| ------------- | -----------------------------|
+|      | Parameters    | List of transactions hashes  | 
 
 
 ## GetEvmTxsMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | GetEvmTxsMsg                          |  
-| ------------- | --------------------------------------|
-| Parameters    | List of transactions hashes requested | 
+| Receive | Message       | GetEvmTxsMsg                          |  
+|---------| ------------- | --------------------------------------|
+|         | Parameters    | List of transactions hashes requested | 
 
 This is a request from the peer to have it sent the actual transactions represented by the hashes in the message. Upon which the node queues the requested transactions for sending in batches through `EvmTxsMsg` instances.
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | EvmTxsMsg              |  
-| ------------- | -----------------------|
-| Parameters    | List of transactions   | 
+| Send | Message       | EvmTxsMsg              |  
+|------| ------------- | -----------------------|
+|      | Parameters    | List of transactions   | 
 
 
 ## EventsMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | EventsMsg              |  
-| ------------- | -----------------------|
-| Parameters    | List of event payloads | 
+| Receive | Message       | EventsMsg              |  
+|---------| ------------- | -----------------------|
+|         | Parameters    | List of event payloads | 
 
 The peer notifies with this message that it has new events for this node. The list is an RLP encoded `EventPayloads` list. The node now filters the events for ones whose lamport is not too high. As the order of the DAG needs to be maintained, the node will filter out events which are too far in the future (based on lamport time), and prioritises like this earlier events. Subsequently it evaluates internally which events it wants to request (for example, missing parent events of the ones it got, or others which it got advertised via `NewEventIDsMsg`), and issues `GetEventMsg` to the peer (in batches if required).
 
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
-
-| Message       | GetEventMsg           |  
-| ------------- | -----------------------|
-| Parameters    | List of events to get  | 
+| Send | Message       | GetEventMsg           |  
+|------| ------------- | -----------------------|
+|      | Parameters    | List of events to get  | 
 
 
 ## GetEventMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | GetEventMsg              |  
-| ------------- | -------------------------|
-| Parameters    | List of events requested | 
+| Receive | Message       | GetEventMsg              |  
+|---------| ------------- | -------------------------|
+|         | Parameters    | List of events requested | 
 
 
 The peer is requesting events as listed inside the message. This node will gather all events it has from this list and enqueue them for sending via `EventsMsg` instances (in batches if required).
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | EventsMsg              |  
-| ------------- | -----------------------|
-| Parameters    | List of event payloads | 
+| Send | Message       | EventsMsg              |  
+|------| ------------- | -----------------------|
+|      | Parameters    | List of event payloads | 
 
 ## NewEventIDsMsg
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | NewEventIDsMsg         |  
-| ------------- | -----------------------|
-| Parameters    | List of event hashes   | 
+| Receive | Message       | NewEventIDsMsg         |  
+|---------| ------------- | -----------------------|
+|         | Parameters    | List of event hashes   | 
 
 A peer notifies with this message that it has new Event hashes. This node scans the list and identifies if it contains any unknown hashes. If so, it will then request the Events represented by these hashes via `GetEventsMsg` messages.
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | GetEventMsg              |  
-| ------------- | -------------------------|
-| Parameters    | List of events to get    | 
+| Send | Message       | GetEventMsg              |  
+|------| ------------- | -------------------------|
+|      | Parameters    | List of events to get    | 
 
 
 # FTM63 Messages
