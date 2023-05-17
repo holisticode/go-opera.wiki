@@ -226,29 +226,26 @@ If session information matches, the node evaluates if IDs are being requested or
 
 ## RequestEventStream
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | RequestEventStream       |  
-| ------------- | -------------------------|
-| Parameters    | List of events to get    | 
+| Receive | Message       | RequestEventStream       |  
+|---------| ------------- | -------------------------|
+|         | Parameters    | List of events to get    | 
 
 There are two modes for syncing: "broadcasting" and via "streams". Streams are keeping track with the remote peer of what has been synced so far. It is a kind of pagination for retrieving events. 
 
 With this message, the peer is requesting a specific part of the DAG. This node notifies internally that this request has been received. It parses the message and evaluates session data. It then gathers the required information and sends it to peer via `EventsStreamResponse` messages (in batches if required).
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | EventsStreamResponse     |  
-| ------------- | -------------------------|
-| Parameters    | Encoded list of events   | 
+| Send | Message       | EventsStreamResponse     |  
+|------| ------------- | -------------------------|
+|      | Parameters    | Encoded list of events   | 
 
 ## EventsStreamResponse
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | EventsStreamResponse     |  
-| ------------- | -------------------------|
-| Parameters    | Encoded list of events   | 
+| Receive | Message       | EventsStreamResponse     |  
+|---------| ------------- | -------------------------|
+|         | Parameters    | Encoded list of events   | 
 
 If this node receives an `EventsStreamResponse` message, it will:
 
@@ -257,87 +254,71 @@ If this node receives an `EventsStreamResponse` message, it will:
 
 ## RequestBVsStream
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-| Message       | RequestBVsStream       |  
-| ------------- | -----------------------|
-| Parameters    | Request Block Votes    | 
+| Receive | Message       | RequestBVsStream       |  
+| ------- | ------------- | -----------------------|
+|         | Parameters    | Request Block Votes    | 
 
 
 The peer is requesting blockvotes information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `BVsStreamResponse` messages:
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
-
-| Message       | BVsStreamResponse     |  
-| ------------- | ----------------------|
-| Parameters    | Encoded Block Votes   | 
+| Send | Message       | BVsStreamResponse     |  
+| ---- | ------------- | ----------------------|
+|      | Parameters    | Encoded Block Votes   | 
 
 ## BVsSreamResponse
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-
-| Message       | BVsStreamResponse     |  
-| ------------- | ----------------------|
-| Parameters    | Encoded Block Votes   | 
+| Receive | Message       | BVsStreamResponse     |  
+| ------- | ------------- | ----------------------|
+|         | Parameters    | Encoded Block Votes   | 
 
 
 The peer sent Block Votes information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
 
 ## RequestBRsStream
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-
-| Message       | RequestBRsStream       |  
-| ------------- | -----------------------|
-| Parameters    | Request Block Records    | 
+| Receive | Message       | RequestBRsStream       |  
+| ------- | ------------- | -----------------------|
+|         | Parameters    | Request Block Records    | 
 
 
 The peer requested Block Records information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `BVsStreamResponse` messages:
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-
-| Message       | BRsStreamResponse        |  
-| ------------- | -------------------------|
-| Parameters    | Encoded Block Records    | 
+| Send | Message       | BRsStreamResponse        |  
+| ---- | ------------- | -------------------------|
+|      | Parameters    | Encoded Block Records    | 
 
 
 ## BRsStreamResponse
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
 
-
-| Message       | BRsStreamResponse        |  
-| ------------- | -------------------------|
-| Parameters    | Encoded Block Records    | 
+| Receive | Message       | BRsStreamResponse        |  
+| ------- | ------------- | -------------------------|
+|         | Parameters    | Encoded Block Records    | 
 
 The peer sent Block Record information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
 
 ## RequestEPsStream
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | RequestEPsStream       |  
-| ------------- | -----------------------|
-| Parameters    | Request Epoch Packs    | 
+| Receive | Message       | RequestEPsStream       |  
+| ------- | ------------- | -----------------------|
+|         | Parameters    | Request Epoch Packs    | 
 
 
 The peer requested Epoch Pack Records information. The node will parse the message and evaluate session data. It then gathers the required information and sends it to the peer via `EPsStreamResponse` messages:
 
-[[https://github.com/holisticode/resources/blob/main/img/send.png]]
 
-| Message       | EPsStreamResponse        |  
-| ------------- | -------------------------|
-| Parameters    | Encoded Epoch Packs      | 
+| Send | Message       | EPsStreamResponse        |  
+| ---- | ------------- | -------------------------|
+|      | Parameters    | Encoded Epoch Packs      | 
 
 ## EPsStreamResponse
 
-[[https://github.com/holisticode/resources/blob/main/img/receive.png]]
-
-| Message       | EPsStreamResponse        |  
-| ------------- | -------------------------|
-| Parameters    | Encoded Epoch Packs      | 
+| Receive | Message       | EPsStreamResponse        |  
+| ------- | ------------- | -------------------------|
+|         | Parameters    | Encoded Epoch Packs      | 
 
 The peer sent Epoch Pack information. This node will parse the contents of this message and process each of the elements in order to update its internal syncing data.
